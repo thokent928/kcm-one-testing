@@ -1,0 +1,66 @@
+{
+  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "pedantic": "off",
+    "style": "off",
+    "nursery": "off",
+    "perf": "off",
+    "restriction": "off"
+  },
+  "rules": {
+    "func-style": [
+      "warn",
+      "declaration",
+      {
+        "allowArrowFunctions": true
+      }
+    ],
+    "unicorn/switch-case-braces": ["warn", "avoid"],
+    "unicorn/filename-case": [
+      "warn",
+      {
+        "cases": {
+          "camelCase": true,
+          "pascalCase": true
+        }
+      }
+    ],
+    "sort-keys": [
+      "warn",
+      "asc",
+      {
+        "natural": true,
+        "allowLineSeparatedGroups": true
+      }
+    ],
+    "typescript/consistent-type-definitions": ["warn", "type"],
+    "typescript/consistent-indexed-object-style": ["warn", "record"],
+    "no-console": ["warn", { "allow": ["error", "warn", "info", "debug"] }],
+
+    // below this line should remain off
+    "arrow-body-style": "off",
+    "id-length": "off",
+    "jest/require-hook": "off",
+    "max-lines-per-function": "off",
+    "max-statements": "off",
+    "no-inline-comments": "off",
+    "no-magic-numbers": "off",
+    "no-ternary": "off",
+    "oxc/no-async-await": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "sort-imports": "off",
+    "unicorn/explicit-length-check": "off",
+    "vitest/no-importing-vitest-globals": "off"
+  },
+  "options": {
+    "typeCheck": true,
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "warn"
+  },
+  "env": {
+    "builtin": true
+  },
+  "ignorePatterns": ["playwright-report/**", "test-results/**", "playwright/**"]
+}

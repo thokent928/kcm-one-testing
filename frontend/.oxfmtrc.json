@@ -1,0 +1,23 @@
+{
+  "endOfLine": "lf",
+  "ignorePatterns": [
+    "playwright-report/**",
+    "test-results/**",
+    "playwright/**"
+  ],
+  "insertFinalNewline": true,
+  "printWidth": 80,
+  "quoteProps": "as-needed",
+  "semi": true,
+  "singleQuote": false,
+  "sortImports": {
+    "order": "asc"
+  },
+  "sortPackageJson": true,
+  "sortTailwindcss": {
+    "order": "asc"
+  },
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "useTabs": false
+}
