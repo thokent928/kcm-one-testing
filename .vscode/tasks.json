@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "frontend: playwright tests",
+      "label": "playwright tests",
       "type": "shell",
       "command": "npm test",
       "options": {
@@ -15,7 +15,7 @@
       "problemMatcher": []
     },
     {
-      "label": "frontend: playwright lint and format",
+      "label": "lint and format",
       "type": "shell",
       "command": "npm run lint && npm run format",
       "options": {
