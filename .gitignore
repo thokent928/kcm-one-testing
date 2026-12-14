@@ -1,0 +1,9 @@
+docker-compose.override.yml
+db/sql_dumps/
+.DS_Store
+certificates/mkcert-root-ca.pem
+certificates/localhost*.pem
+certificates/valkey*.pem
+certificates/services-api*.pem
+.env
+env/*.env
