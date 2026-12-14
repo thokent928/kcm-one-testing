@@ -5,13 +5,12 @@
   "description": "",
   "scripts": {
     "test": "playwright test",
-    "test:mykcm": "playwright test --project=mykcm",
-    "test:gk": "playwright test --project=gatekeeper",
-    "test:mobile": "playwright test --project=kcm-mobile",
+    "test:ui": "playwright test --ui",
     "report": "playwright show-report",
-    "lint": "oxlint",
+    "lint": "oxlint --fix",
+    "lint:ci": "oxlint",
     "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "format:ci": "oxfmt --check",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

@@ -27,16 +27,20 @@ From `frontend/`:
 
 The cluster must already be running (`docker compose up -d` from `kcm-cluster`). Then, from `frontend/`:
 
-| command               | does                                   |
-| --------------------- | -------------------------------------- |
-| `npm test`            | run every app's tests                  |
-| `npm run test:mykcm`  | run mykcm only                         |
-| `npm run test:gk`     | run gatekeeper only                    |
-| `npm run test:mobile` | run kcm-mobile only                    |
-| `npm run report`      | open the HTML report from the last run |
-| `npm run lint`        | oxlint                                 |
-| `npm run format`      | oxfmt (rewrites files)                 |
-| `npm run typecheck`   | type check with `tsc`                  |
+| command             | does                                   |
+| ------------------- | -------------------------------------- |
+| `npm test`          | run every project's tests              |
+| `npm run test:ui`   | open Playwright's UI mode              |
+| `npm run report`    | open the HTML report from the last run |
+| `npm run lint`      | oxlint, applying automatic fixes       |
+| `npm run lint:ci`   | oxlint check only                      |
+| `npm run format`    | oxfmt (rewrites files)                 |
+| `npm run format:ci` | oxfmt check only                       |
+| `npm run typecheck` | type check with `tsc`                  |
+
+Run a single app or device with `--project`, e.g. `npm test -- --project=mykcm` or `npm test -- --project='kcm-mobile*'` (desktop and Android). mykcm and kcm-mobile each also have an `-android` project using Playwright's Pixel 7 emulation.
+
+kcm-mobile keeps its login in IndexedDB, not cookies or localStorage, so its setup saves the session with `storageState({ indexedDB: true, ... })`. Without that, its tests start logged out.
 
 The same commands are available as VS Code tasks: "frontend: playwright tests" (the default test task) and "frontend: playwright lint and format".
 
