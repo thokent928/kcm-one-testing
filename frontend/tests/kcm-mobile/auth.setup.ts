@@ -25,7 +25,8 @@ test("test", async ({ page }) => {
 
   await expect(page.getByRole("tab", { name: "Library" })).toBeVisible();
 
-  await page
-    .context()
-    .storageState({ path: "playwright/.auth/kcm-mobile.json" });
+  await page.context().storageState({
+    indexedDB: true,
+    path: "playwright/.auth/kcm-mobile.json",
+  });
 });
