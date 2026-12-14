@@ -17,18 +17,20 @@ From the repo root:
 
 The cluster must already be running (`docker compose up -d` from `kcm-cluster`). Then, from the repo root:
 
-| command             | does                                   |
-| ------------------- | -------------------------------------- |
-| `npm test`          | run every project's tests              |
-| `npm run test:ui`   | open Playwright's UI mode              |
-| `npm run report`    | open the HTML report from the last run |
-| `npm run lint`      | oxlint, applying automatic fixes       |
-| `npm run lint:ci`   | oxlint check only                      |
-| `npm run format`    | oxfmt (rewrites files)                 |
-| `npm run format:ci` | oxfmt check only                       |
-| `npm run typecheck` | type check with `tsc`                  |
+| command                 | does                                   |
+| ----------------------- | -------------------------------------- |
+| `npm test`              | run every project's tests              |
+| `npm run test:frontend` | run the frontend app projects only     |
+| `npm run test:backend`  | run the backend service projects only  |
+| `npm run test:ui`       | open Playwright's UI mode              |
+| `npm run report`        | open the HTML report from the last run |
+| `npm run lint`          | oxlint, applying automatic fixes       |
+| `npm run lint:ci`       | oxlint check only                      |
+| `npm run format`        | oxfmt (rewrites files)                 |
+| `npm run format:ci`     | oxfmt check only                       |
+| `npm run typecheck`     | type check with `tsc`                  |
 
-Run a single app or device with `--project`, e.g. `npm test -- --project=mykcm` or `npm test -- --project='kcm-mobile*'` (desktop and Android).
+Run a single app, device or service with `--project`, e.g. `npm test -- --project=mykcm`, `npm test -- --project='kcm-mobile*'` (desktop and Android) or `npm test -- --project=auth-api`.
 
 The same commands are available as VS Code tasks: "playwright tests" (the default test task) and "lint and format".
 
@@ -93,4 +95,18 @@ Recorded code needs a little cleanup:
 
 ## Backend tests
 
-API tests for the backend services, under `tests/<service>/`. Not written yet.
+API tests for the backend services, with no browser. Each service has a folder and project named after its compose service, e.g. `tests/auth-api/` and project `auth-api`. Every backend service name ends in `-api`, which is how `test:backend` selects them.
+
+| project    | service  | API root                      |
+| ---------- | -------- | ----------------------------- |
+| `auth-api` | auth-api | http://localhost:9680/api/v1/ |
+
+Tests import `test` and `expect` from `fixtures/api.ts` instead of `@playwright/test`. Its fixtures:
+
+- `api`: one client per service (e.g. `api.auth`), with no auth.
+- `authedApi`: the same clients, sending the test user's token as `Authorization: Bearer`.
+- `session`: the test user's `token` and `userId`. It logs in through auth-api once per worker.
+
+Request paths have no leading slash, e.g. `api.auth.get("ping")`. A leading `/` resolves against the host root and drops the `/api/v1/` prefix.
+
+To add a service, add its API root to `services` and `newClients()` in `fixtures/api.ts`, and its name to `services` in `playwright.config.ts`.

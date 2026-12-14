@@ -26,8 +26,14 @@ const apps: App[] = [
   },
 ];
 
+const services = ["auth-api"];
+
 function appProjects({ baseURL, devices: appDevices, name }: App): Project[] {
-  const use = { ...devices["Desktop Chrome"], baseURL };
+  const use = {
+    ...devices["Desktop Chrome"],
+    baseURL,
+    screenshot: "only-on-failure" as const,
+  };
   return [
     {
       name: `${name}-setup`,
@@ -50,19 +56,23 @@ function appProjects({ baseURL, devices: appDevices, name }: App): Project[] {
       use: {
         ...devices[device],
         baseURL,
+        screenshot: "only-on-failure" as const,
         storageState: `playwright/.auth/${name}.json`,
       },
     })),
   ];
 }
 
+function apiProject(name: string): Project {
+  return { name, testDir: `tests/${name}` };
+}
+
 export default defineConfig({
   fullyParallel: true,
-  projects: apps.flatMap(appProjects),
+  projects: [...apps.flatMap(appProjects), ...services.map(apiProject)],
   reporter: [["html", { open: "never" }], ["list"]],
   use: {
     ignoreHTTPSErrors: true,
-    screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
 });

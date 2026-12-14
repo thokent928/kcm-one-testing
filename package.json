@@ -5,6 +5,8 @@
   "description": "",
   "scripts": {
     "test": "playwright test",
+    "test:backend": "playwright test --project='*-api'",
+    "test:frontend": "playwright test --project='mykcm*' --project='gatekeeper*' --project='kcm-mobile*'",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
     "lint": "oxlint --fix",
