@@ -26,7 +26,14 @@ const apps: App[] = [
   },
 ];
 
-const services = ["auth-api"];
+const services = [
+  "auth-api",
+  "autoposter-api",
+  "content-api",
+  "partner-api",
+  "profile-api",
+  "services-api",
+];
 
 function appProjects({ baseURL, devices: appDevices, name }: App): Project[] {
   const use = {
@@ -64,12 +71,20 @@ function appProjects({ baseURL, devices: appDevices, name }: App): Project[] {
 }
 
 function apiProject(name: string): Project {
-  return { name, testDir: `tests/${name}` };
+  return { dependencies: ["api-setup"], name, testDir: `tests/${name}` };
 }
 
 export default defineConfig({
   fullyParallel: true,
-  projects: [...apps.flatMap(appProjects), ...services.map(apiProject)],
+  projects: [
+    ...apps.flatMap(appProjects),
+    {
+      name: "api-setup",
+      testDir: "tests/auth-api",
+      testMatch: /.*\.setup\.ts/,
+    },
+    ...services.map(apiProject),
+  ],
   reporter: [["html", { open: "never" }], ["list"]],
   use: {
     ignoreHTTPSErrors: true,

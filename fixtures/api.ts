@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import {
   test as base,
   type APIRequestContext,
@@ -5,14 +7,23 @@ import {
 } from "@playwright/test";
 
 // Keep the trailing slash, and use request paths without a leading one:
-// "/ping" would resolve to the host root and drop the /api/v1/ prefix.
+// "/ping" would resolve to the host root and drop the API prefix.
 const services = {
   auth: "http://localhost:9680/api/v1/",
+  autoposter: "http://localhost:9683/api/v1/",
+  content: "http://localhost:9682/api/v1/",
+  partner: "http://localhost:9685/api/v1/",
+  profile: "http://localhost:9681/api/v1/",
+  services: "https://localhost:9684/api/",
 };
 
 type Clients = Record<keyof typeof services, APIRequestContext>;
 
-type Session = {
+// Written once per run by the api-setup project (tests/auth-api/auth.setup.ts),
+// since auth-api allows only 10 logins per IP per minute.
+export const sessionFile = "playwright/.auth/api.json";
+
+export type Session = {
   token: string;
   userId: number;
 };
@@ -30,6 +41,11 @@ async function newClients(
 
   return {
     auth: await client(services.auth),
+    autoposter: await client(services.autoposter),
+    content: await client(services.content),
+    partner: await client(services.partner),
+    profile: await client(services.profile),
+    services: await client(services.services),
   };
 }
 
@@ -56,25 +72,11 @@ export const test = base.extend<
   },
 
   session: [
-    async ({ playwright }, use) => {
-      const { TEST_USER_EMAIL, TEST_USER_PASSWORD } = process.env;
-      if (!TEST_USER_EMAIL || !TEST_USER_PASSWORD) {
-        throw new Error("Set TEST_USER_EMAIL and TEST_USER_PASSWORD in .env");
-      }
-
-      const request = await playwright.request.newContext({
-        baseURL: services.auth,
-      });
-      const response = await request.post("authenticate", {
-        data: { password: TEST_USER_PASSWORD, username: TEST_USER_EMAIL },
-      });
-      if (!response.ok()) {
-        throw new Error(`Test user login failed: ${response.status()}`);
-      }
-      const { token, user } = await response.json();
-      await request.dispose();
-
-      await use({ token, userId: user.id });
+    // Playwright requires the destructuring pattern, even when empty.
+    // oxlint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      const session: Session = JSON.parse(readFileSync(sessionFile, "utf8"));
+      await use(session);
     },
     { scope: "worker" },
   ],

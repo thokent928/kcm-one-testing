@@ -97,16 +97,27 @@ Recorded code needs a little cleanup:
 
 API tests for the backend services, with no browser. Each service has a folder and project named after its compose service, e.g. `tests/auth-api/` and project `auth-api`. Every backend service name ends in `-api`, which is how `test:backend` selects them.
 
-| project    | service  | API root                      |
-| ---------- | -------- | ----------------------------- |
-| `auth-api` | auth-api | http://localhost:9680/api/v1/ |
+| project          | service        | client           | API root                      |
+| ---------------- | -------------- | ---------------- | ----------------------------- |
+| `auth-api`       | auth-api       | `api.auth`       | http://localhost:9680/api/v1/ |
+| `profile-api`    | profile-api    | `api.profile`    | http://localhost:9681/api/v1/ |
+| `content-api`    | content-api    | `api.content`    | http://localhost:9682/api/v1/ |
+| `autoposter-api` | autoposter-api | `api.autoposter` | http://localhost:9683/api/v1/ |
+| `services-api`   | services-api   | `api.services`   | https://localhost:9684/api/   |
+| `partner-api`    | partner-api    | `api.partner`    | http://localhost:9685/api/v1/ |
+
+Each service has a `ping.spec.ts` (no auth) and one authenticated read that checks for 401 without a token and 200 with one.
 
 Tests import `test` and `expect` from `fixtures/api.ts` instead of `@playwright/test`. Its fixtures:
 
-- `api`: one client per service (e.g. `api.auth`), with no auth.
+- `api`: one client per service (see the table), with no auth.
 - `authedApi`: the same clients, sending the test user's token as `Authorization: Bearer`.
-- `session`: the test user's `token` and `userId`. It logs in through auth-api once per worker.
+- `session`: the test user's `token` and `userId`, read from `playwright/.auth/api.json`.
 
-Request paths have no leading slash, e.g. `api.auth.get("ping")`. A leading `/` resolves against the host root and drops the `/api/v1/` prefix.
+The `api-setup` project (`tests/auth-api/auth.setup.ts`) logs in through auth-api once per run and writes that file. Every backend project depends on it. auth-api allows only 10 logins per IP per minute (`ANON_LOGIN_RATELIMIT`), so logging in per worker or per test quickly gets 429s. Running the suite many times in a row can still hit the limit: wait a minute.
+
+auth-api, profile-api and partner-api also blacklist an IP after too many requests with a missing or invalid key, and the "rejects a request without a token" tests send one every run. All traffic from the Mac arrives as the Docker gateway (`172.18.0.1`), so a blacklist blocks the tests and the frontend apps alike, and it doesn't expire. `kcm-cluster/docker-compose.yml` raises `BLACKLIST_LIMIT` from 10 to 1000 for those services to avoid this. If it happens anyway (every request to a service gets 401 "Invalid API Key", even `ping`), delete the `172.18.0.1` row from that service's `blacklisted_ips` table.
+
+Request paths have no leading slash, e.g. `api.auth.get("ping")`. A leading `/` resolves against the host root and drops the API prefix (`/api/v1/`, or `/api/` for services-api).
 
 To add a service, add its API root to `services` and `newClients()` in `fixtures/api.ts`, and its name to `services` in `playwright.config.ts`.
