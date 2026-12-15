@@ -114,9 +114,13 @@ Tests import `test` and `expect` from `fixtures/api.ts` instead of `@playwright/
 - `authedApi`: the same clients, sending the test user's token as `Authorization: Bearer`.
 - `session`: the test user's `token` and `userId`, read from `playwright/.auth/api.json`.
 
-The `api-setup` project (`tests/auth-api/auth.setup.ts`) logs in through auth-api once per run and writes that file. Every backend project depends on it. auth-api allows only 10 logins per IP per minute (`ANON_LOGIN_RATELIMIT`), so logging in per worker or per test quickly gets 429s. Running the suite many times in a row can still hit the limit: wait a minute.
+The `api-setup` project (`tests/auth-api/auth.setup.ts`) logs in through auth-api once per run and writes that file. Every backend project depends on it. auth-api's default is 10 logins per IP per minute (`ANON_LOGIN_RATELIMIT`). `kcm-cluster/docker-compose.yml` raises it to 1000 for the cluster, but logging in once per run still keeps the tests close to how the service runs in staging. The compose file also raises the limit for all `/authenticate` routes together (`AUTH_RATELIMIT`, default 30/min) to 1000, and services-api's overall limit (`REQLIMIT`, default 100/min) to 6000. services-api keys that limit on `X-Forwarded-For`, so the tests and the frontend apps share one bucket, and admins get no bypass. The full list of rate limits is in the DEV-016 planning doc.
 
 auth-api, profile-api and partner-api also blacklist an IP after too many requests with a missing or invalid key, and the "rejects a request without a token" tests send one every run. All traffic from the Mac arrives as the Docker gateway (`172.18.0.1`), so a blacklist blocks the tests and the frontend apps alike, and it doesn't expire. `kcm-cluster/docker-compose.yml` raises `BLACKLIST_LIMIT` from 10 to 1000 for those services to avoid this. If it happens anyway (every request to a service gets 401 "Invalid API Key", even `ping`), delete the `172.18.0.1` row from that service's `blacklisted_ips` table.
+
+Each spec keeps its expected statuses in an `expected` object at the top (e.g. `{ list: 200, detail: 200 }`), and detail tests take their id from the list route instead of hardcoding one. Tests for users with different access will add an entry per user to that object. Specs with several detail tests share a small helper for the list lookup, typed with the `Clients` type that `fixtures/api.ts` exports.
+
+Known bugs get a test marked `test.fail(true, "<reason>")`. It passes while the bug is there and fails once someone fixes it, so the fix shows up and the marker can be removed. The current one is content-api's `industries/1/content/rss` (500).
 
 Request paths have no leading slash, e.g. `api.auth.get("ping")`. A leading `/` resolves against the host root and drops the API prefix (`/api/v1/`, or `/api/` for services-api).
 

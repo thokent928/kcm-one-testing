@@ -17,10 +17,10 @@ const services = {
   services: "https://localhost:9684/api/",
 };
 
-type Clients = Record<keyof typeof services, APIRequestContext>;
+export type Clients = Record<keyof typeof services, APIRequestContext>;
 
-// Written once per run by the api-setup project (tests/auth-api/auth.setup.ts),
-// since auth-api allows only 10 logins per IP per minute.
+// Written once per run by the api-setup project (tests/auth-api/auth.setup.ts).
+// auth-api's default login limit is 10 per IP per minute, so log in once.
 export const sessionFile = "playwright/.auth/api.json";
 
 export type Session = {
